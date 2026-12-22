@@ -1,0 +1,901 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TAAMTOV | טעם טוב - אוכל בריא, טרי ומזין עד הבית</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Heebo & Assistant -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Assistant:wght@300;400;600;700&family=Heebo:wght@300;400;500;700;800;900&display=swap" rel="stylesheet">
+    <!-- Font Awesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Heebo', 'Assistant', 'sans-serif'],
+                    },
+                    colors: {
+                        sage: {
+                            50: '#f4f7f4',
+                            100: '#e3ebe3',
+                            200: '#c8d9c8',
+                            500: '#5b825b',
+                            600: '#456745',
+                            700: '#375237',
+                            800: '#2d422d',
+                            900: '#253625',
+                        },
+                        cream: {
+                            50: '#fdfcf9',
+                            100: '#f9f6f0',
+                            200: '#f2ece1',
+                        },
+                        terracotta: {
+                            50: '#fdf5f2',
+                            100: '#fae7e0',
+                            400: '#e07a5f',
+                            500: '#d46346',
+                            600: '#be4e32',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #fdfcf9;
+            color: #2d3748;
+            overflow-x: hidden;
+        }
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f9f6f0;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #c8d9c8;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #5b825b;
+        }
+        /* Smooth Drawer Transition */
+        .cart-drawer {
+            transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        .cart-overlay {
+            transition: opacity 0.3s ease;
+        }
+        /* Subtle float animation for hero badge */
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-8px); }
+        }
+        .animate-float {
+            animation: float 4s ease-in-out infinite;
+        }
+    </style>
+</head>
+<body class="font-sans antialiased selection:bg-sage-200 selection:text-sage-900">
+
+    <!-- Toast Notification Container -->
+    <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-[100] transform translate-y-24 opacity-0 transition-all duration-300 pointer-events-none">
+        <div class="bg-sage-900 text-white px-6 py-3 rounded-2xl shadow-xl flex items-center gap-3 border border-sage-700">
+            <i class="fa-solid fa-circle-check text-terracotta-400 text-lg"></i>
+            <span id="toast-message" class="font-medium text-sm sm:text-base">המנה נוספה לסל בהצלחה!</span>
+        </div>
+    </div>
+
+    <!-- 1. Sticky Navigation Bar -->
+    <header class="sticky top-0 z-40 bg-cream-50/90 backdrop-blur-md border-b border-sage-100/80 transition-all duration-300">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-20">
+                <!-- Logo -->
+                <a href="#" class="flex items-center gap-2.5 group">
+                    <div class="w-10 h-10 rounded-2xl bg-sage-600 text-white flex items-center justify-center shadow-md group-hover:bg-terracotta-500 transition-colors">
+                        <i class="fa-solid fa-leaf text-lg"></i>
+                    </div>
+                    <div class="flex flex-col leading-none">
+                        <span class="text-2xl font-black tracking-tight text-sage-900">TAAM<span class="text-terracotta-500">TOV</span></span>
+                        <span class="text-[11px] font-medium text-sage-600 tracking-wide">טעם טוב • בריאות עד הבית</span>
+                    </div>
+                </a>
+
+                <!-- Desktop Navigation Links -->
+                <nav class="hidden md:flex items-center gap-8 font-medium text-sage-800">
+                    <a href="#menu" class="hover:text-terracotta-500 transition-colors">תפריט</a>
+                    <a href="#about" class="hover:text-terracotta-500 transition-colors">עלינו</a>
+                    <a href="#plans" class="hover:text-terracotta-500 transition-colors">חבילות</a>
+                    <a href="#contact" class="hover:text-terracotta-500 transition-colors">צור קשר</a>
+                </nav>
+
+                <!-- Action Buttons -->
+                <div class="flex items-center gap-3">
+                    <!-- Cart Toggle Button -->
+                    <button id="open-cart-btn" class="relative p-2.5 rounded-2xl bg-sage-100 text-sage-800 hover:bg-sage-200 transition-colors" aria-label="פתח סל קניות">
+                        <i class="fa-solid fa-bag-shopping text-lg"></i>
+                        <span id="cart-badge" class="absolute -top-1.5 -left-1.5 bg-terracotta-500 text-white text-xs font-bold w-5 h-5 rounded-full flex items-center justify-center shadow-sm transform scale-0 transition-transform duration-200">0</span>
+                    </button>
+
+                    <!-- CTA Button -->
+                    <a href="#menu" class="hidden sm:inline-flex items-center gap-2 bg-terracotta-500 hover:bg-terracotta-600 text-white font-bold px-5 py-2.5 rounded-2xl shadow-md hover:shadow-lg transition-all active:scale-95">
+                        <span>הזמינו עכשיו</span>
+                        <i class="fa-solid fa-arrow-left text-sm"></i>
+                    </a>
+
+                    <!-- Mobile Menu Toggle -->
+                    <button id="mobile-menu-btn" class="md:hidden p-2.5 rounded-2xl text-sage-800 hover:bg-sage-100 transition-colors" aria-label="תפריט">
+                        <i class="fa-solid fa-bars text-xl"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Mobile Dropdown Menu -->
+        <div id="mobile-menu" class="hidden md:hidden bg-cream-50 border-b border-sage-100 px-4 pt-2 pb-5 space-y-2 shadow-lg">
+            <a href="#menu" class="block px-4 py-3 rounded-xl font-medium text-sage-800 hover:bg-sage-100 mobile-link">תפריט</a>
+            <a href="#about" class="block px-4 py-3 rounded-xl font-medium text-sage-800 hover:bg-sage-100 mobile-link">עלינו</a>
+            <a href="#plans" class="block px-4 py-3 rounded-xl font-medium text-sage-800 hover:bg-sage-100 mobile-link">חבילות</a>
+            <a href="#contact" class="block px-4 py-3 rounded-xl font-medium text-sage-800 hover:bg-sage-100 mobile-link">צור קשר</a>
+            <a href="#menu" class="block text-center mt-2 bg-terracotta-500 text-white font-bold px-5 py-3 rounded-xl mobile-link">הזמינו עכשיו</a>
+        </div>
+    </header>
+
+    <!-- 2. Hero Section -->
+    <section class="relative overflow-hidden pt-10 pb-16 lg:pt-16 lg:pb-24 bg-gradient-to-b from-cream-100 to-cream-50">
+        <!-- Decorative blobs -->
+        <div class="absolute top-0 right-0 -mr-24 -mt-24 w-96 h-96 rounded-full bg-sage-200/40 blur-3xl pointer-events-none"></div>
+        <div class="absolute bottom-0 left-0 -ml-24 -mb-24 w-80 h-80 rounded-full bg-terracotta-100/50 blur-3xl pointer-events-none"></div>
+
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+                <!-- Text Content -->
+                <div class="lg:col-span-6 text-center lg:text-right space-y-6">
+                    <div class="inline-flex items-center gap-2 bg-white px-4 py-1.5 rounded-full shadow-sm border border-sage-100 text-sage-700 text-sm font-semibold">
+                        <span class="w-2 h-2 rounded-full bg-terracotta-500 animate-pulse"></span>
+                        <span>הכנה יומית טרייה מחקלאות ישראלית</span>
+                    </div>
+
+                    <h1 class="text-4xl sm:text-5xl lg:text-6xl font-black text-sage-900 leading-[1.15] tracking-tight">
+                        אוכל בריא, טעים ומזין <span class="text-terracotta-500 relative inline-block">ישר עד הדלת
+                            <svg class="absolute -bottom-2 left-0 w-full h-3 text-sage-200 -z-10" viewBox="0 0 100 12" preserveAspectRatio="none">
+                                <path d="M0 10 Q 50 0 100 10" stroke="currentColor" stroke-width="6" fill="none" stroke-linecap="round"/>
+                            </svg>
+                        </span>
+                    </h1>
+
+                    <p class="text-lg sm:text-xl text-sage-700/90 max-w-xl mx-auto lg:mx-0 leading-relaxed font-normal">
+                        ארוחות שף מאוזנות, עשירות בחלבון וירקות עונתיים טריים – ללא חומרים משמרים וללא תוספת סוכר. תאכלו טוב, תרגישו טוב.
+                    </p>
+
+                    <div class="flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-4 pt-2">
+                        <a href="#menu" class="w-full sm:w-auto inline-flex items-center justify-center gap-2.5 bg-terracotta-500 hover:bg-terracotta-600 text-white font-bold text-lg px-8 py-4 rounded-2xl shadow-lg hover:shadow-xl transition-all active:scale-95">
+                            <span>לצפייה בתפריט</span>
+                            <i class="fa-solid fa-utensils"></i>
+                        </a>
+                        <a href="#plans" class="w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-white hover:bg-sage-50 text-sage-800 border-2 border-sage-200 font-bold text-lg px-8 py-4 rounded-2xl transition-all">
+                            <span>חבילות מנוי</span>
+                        </a>
+                    </div>
+
+                    <!-- Mini Trust Stats -->
+                    <div class="flex items-center justify-center lg:justify-start gap-8 pt-6 text-sm text-sage-700">
+                        <div class="flex items-center gap-2">
+                            <i class="fa-solid fa-star text-amber-400 text-base"></i>
+                            <span class="font-bold text-sage-900">4.9/5</span> דירוג לקוחות
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <i class="fa-solid fa-truck-fast text-sage-600 text-base"></i>
+                            משלוח מהיר ומקורר
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Hero Image Layout -->
+                <div class="lg:col-span-6 relative">
+                    <div class="relative mx-auto max-w-lg lg:max-w-none">
+                        <div class="rounded-[2.5rem] overflow-hidden shadow-2xl border-4 border-white aspect-[4/3] sm:aspect-square lg:aspect-[5/4] bg-sage-100">
+                            <img src="https://images.unsplash.com/photo-1546069901-ba9599a7e63c?auto=format&fit=crop&w=1000&q=80" 
+                                 alt="קערת בריאות טרייה ומזינה של TAAMTOV" 
+                                 class="w-full h-full object-cover hover:scale-105 transition-transform duration-700"
+                                 onerror="this.src='https://placehold.co/800x640/e3ebe3/375237?text=TAAMTOV+Fresh+Bowl'">
+                        </div>
+
+                        <!-- Floating Badge 1 -->
+                        <div class="hidden sm:flex absolute -bottom-6 -right-4 bg-white p-4 rounded-2xl shadow-xl border border-sage-100 items-center gap-3 animate-float">
+                            <div class="w-12 h-12 rounded-xl bg-sage-100 text-sage-600 flex items-center justify-center text-xl">
+                                <i class="fa-solid fa-fire-flame-curved"></i>
+                            </div>
+                            <div>
+                                <p class="text-xs text-sage-500 font-semibold">ערכים מדויקים</p>
+                                <p class="text-sm font-bold text-sage-900">350–550 קלוריות למנה</p>
+                            </div>
+                        </div>
+
+                        <!-- Floating Badge 2 -->
+                        <div class="hidden sm:flex absolute top-6 -left-6 bg-white px-4 py-3 rounded-2xl shadow-xl border border-sage-100 items-center gap-2.5">
+                            <span class="flex h-3 w-3 relative">
+                                <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-sage-400 opacity-75"></span>
+                                <span class="relative inline-flex rounded-full h-3 w-3 bg-sage-500"></span>
+                            </span>
+                            <span class="text-sm font-bold text-sage-900">100% טרי מהיום</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 3. Why TAAMTOV (יתרונות) -->
+    <section id="about" class="py-16 lg:py-24 bg-white">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center max-w-2xl mx-auto mb-14">
+                <span class="text-terracotta-500 font-bold text-sm tracking-wider uppercase">למה לבחור בנו?</span>
+                <h2 class="text-3xl sm:text-4xl font-black text-sage-900 mt-2">הסטנדרט של TAAMTOV</h2>
+                <p class="text-sage-600 mt-3 text-lg">אנחנו מאמינים שאוכל בריא לא צריך להיות משעמם או גוזל זמן. אנחנו דואגים להכל.</p>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 lg:gap-8">
+                <!-- Feature 1 -->
+                <div class="bg-cream-50 p-7 rounded-3xl border border-sage-100 hover:border-sage-300 hover:shadow-lg transition-all group">
+                    <div class="w-14 h-14 rounded-2xl bg-sage-100 text-sage-600 flex items-center justify-center text-2xl mb-5 group-hover:bg-sage-600 group-hover:text-white transition-colors">
+                        <i class="fa-solid fa-seedling"></i>
+                    </div>
+                    <h3 class="text-xl font-bold text-sage-900 mb-2">רכיבים טריים ואורגניים</h3>
+                    <p class="text-sage-600 text-sm leading-relaxed">ירקות עונתיים, דגנים מלאים ושמן זית כתית מעולה הישר מחקלאים מקומיים.</p>
+                </div>
+
+                <!-- Feature 2 -->
+                <div class="bg-cream-50 p-7 rounded-3xl border border-sage-100 hover:border-sage-300 hover:shadow-lg transition-all group">
+                    <div class="w-14 h-14 rounded-2xl bg-terracotta-100 text-terracotta-500 flex items-center justify-center text-2xl mb-5 group-hover:bg-terracotta-500 group-hover:text-white transition-colors">
+                        <i class="fa-solid fa-sliders"></i>
+                    </div>
+                    <h3 class="text-xl font-bold text-sage-900 mb-2">תפריט מותאם אישית</h3>
+                    <p class="text-sage-600 text-sm leading-relaxed">אפשרויות לטבעונים, צמחונים, ללא גלוטן ועשירות בחלבון – עם פירוט קלורי מלא.</p>
+                </div>
+
+                <!-- Feature 3 -->
+                <div class="bg-cream-50 p-7 rounded-3xl border border-sage-100 hover:border-sage-300 hover:shadow-lg transition-all group">
+                    <div class="w-14 h-14 rounded-2xl bg-sage-100 text-sage-600 flex items-center justify-center text-2xl mb-5 group-hover:bg-sage-600 group-hover:text-white transition-colors">
+                        <i class="fa-solid fa-kitchen-set"></i>
+                    </div>
+                    <h3 class="text-xl font-bold text-sage-900 mb-2">הכנה יומית טרייה</h3>
+                    <p class="text-sage-600 text-sm leading-relaxed">השפים שלנו מבשלים מדי בוקר במטבח נקי ומבוקר – ללא הקפאה וללא חומרים משמרים.</p>
+                </div>
+
+                <!-- Feature 4 -->
+                <div class="bg-cream-50 p-7 rounded-3xl border border-sage-100 hover:border-sage-300 hover:shadow-lg transition-all group">
+                    <div class="w-14 h-14 rounded-2xl bg-terracotta-100 text-terracotta-500 flex items-center justify-center text-2xl mb-5 group-hover:bg-terracotta-500 group-hover:text-white transition-colors">
+                        <i class="fa-solid fa-truck-fast"></i>
+                    </div>
+                    <h3 class="text-xl font-bold text-sage-900 mb-2">משלוח עד הבית</h3>
+                    <p class="text-sage-600 text-sm leading-relaxed">משלוח מהיר ומקורר באריזות מתכלות וידידותיות לסביבה ישירות לבית או למשרד.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 4. Menu / Featured Dishes (מהתפריט שלנו) -->
+    <section id="menu" class="py-16 lg:py-24 bg-cream-100/70">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center max-w-2xl mx-auto mb-10">
+                <span class="text-terracotta-500 font-bold text-sm tracking-wider uppercase">טעים ובריא</span>
+                <h2 class="text-3xl sm:text-4xl font-black text-sage-900 mt-2">מהתפריט שלנו</h2>
+                <p class="text-sage-600 mt-3 text-lg">בחרו את המנות האהובות עליכם והוסיפו לסל בקלות.</p>
+            </div>
+
+            <!-- Interactive Category Filters -->
+            <div id="category-filters" class="flex flex-wrap items-center justify-center gap-2.5 sm:gap-3 mb-12">
+                <button data-category="all" class="filter-btn active px-5 py-2.5 rounded-2xl font-bold text-sm sm:text-base transition-all bg-sage-600 text-white shadow-md">הכל</button>
+                <button data-category="bowls" class="filter-btn px-5 py-2.5 rounded-2xl font-bold text-sm sm:text-base transition-all bg-white text-sage-700 hover:bg-sage-100 border border-sage-200">קערות בריאות</button>
+                <button data-category="hot" class="filter-btn px-5 py-2.5 rounded-2xl font-bold text-sm sm:text-base transition-all bg-white text-sage-700 hover:bg-sage-100 border border-sage-200">ארוחות חמות</button>
+                <button data-category="salads" class="filter-btn px-5 py-2.5 rounded-2xl font-bold text-sm sm:text-base transition-all bg-white text-sage-700 hover:bg-sage-100 border border-sage-200">סלטים</button>
+                <button data-category="smoothies" class="filter-btn px-5 py-2.5 rounded-2xl font-bold text-sm sm:text-base transition-all bg-white text-sage-700 hover:bg-sage-100 border border-sage-200">שייקים ומתוקים</button>
+            </div>
+
+            <!-- Dishes Grid -->
+            <div id="menu-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+                <!-- Populated dynamically via JavaScript -->
+            </div>
+        </div>
+    </section>
+
+    <!-- 6. Meal Plans / Subscriptions (חבילות מנוי) -->
+    <section id="plans" class="py-16 lg:py-24 bg-white">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center max-w-2xl mx-auto mb-14">
+                <span class="text-terracotta-500 font-bold text-sm tracking-wider uppercase">לחסוך זמן וכסף</span>
+                <h2 class="text-3xl sm:text-4xl font-black text-sage-900 mt-2">חבילות מנוי גמישות</h2>
+                <p class="text-sage-600 mt-3 text-lg">אכילה מסודרת לאורך השבוע או החודש, עם אפשרות להקפיא או לשנות בכל רגע.</p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8 items-stretch">
+                <!-- Plan 1: טעימות -->
+                <div class="bg-cream-50 rounded-3xl p-8 border border-sage-200 flex flex-col hover:shadow-xl transition-shadow">
+                    <div class="mb-6">
+                        <h3 class="text-2xl font-black text-sage-900">טעימות</h3>
+                        <p class="text-sage-600 text-sm mt-1">מושלם להיכרות עם הטעמים שלנו</p>
+                    </div>
+                    <div class="mb-6 flex items-baseline gap-1">
+                        <span class="text-4xl font-black text-sage-900">₪249</span>
+                        <span class="text-sage-500 font-medium">/ 5 ארוחות</span>
+                    </div>
+                    <ul class="space-y-3.5 text-sage-700 text-sm mb-8 flex-grow">
+                        <li class="flex items-center gap-2.5"><i class="fa-solid fa-check text-sage-500"></i><span>5 ארוחות לבחירה מהתפריט</span></li>
+                        <li class="flex items-center gap-2.5"><i class="fa-solid fa-check text-sage-500"></i><span>פירוט קלוריות וחלבון על כל מנה</span></li>
+                        <li class="flex items-center gap-2.5"><i class="fa-solid fa-check text-sage-500"></i><span>משלוח חינם באזור החלוקה</span></li>
+                        <li class="flex items-center gap-2.5"><i class="fa-solid fa-check text-sage-500"></i><span>ללא התחייבות</span></li>
+                    </ul>
+                    <button onclick="selectPlan('חבילת טעימות', 249)" class="w-full py-3.5 rounded-2xl border-2 border-sage-600 text-sage-700 font-bold hover:bg-sage-600 hover:text-white transition-all">
+                        בחרו בחבילה זו
+                    </button>
+                </div>
+
+                <!-- Plan 2: שבועי מאוזן (Popular) -->
+                <div class="bg-sage-900 text-white rounded-3xl p-8 border-2 border-terracotta-500 shadow-2xl flex flex-col relative transform md:-translate-y-4">
+                    <div class="absolute -top-4 left-1/2 -translate-x-1/2 bg-terracotta-500 text-white text-xs font-bold px-4 py-1.5 rounded-full shadow-md">
+                        הכי פופולרית ⭐
+                    </div>
+                    <div class="mb-6">
+                        <h3 class="text-2xl font-black">שבועי מאוזן</h3>
+                        <p class="text-sage-200 text-sm mt-1">לשבוע בריא, מלא אנרגיה ונטול דאגות</p>
+                    </div>
+                    <div class="mb-6 flex items-baseline gap-1">
+                        <span class="text-4xl font-black">₪469</span>
+                        <span class="text-sage-300 font-medium">/ 10 ארוחות</span>
+                    </div>
+                    <ul class="space-y-3.5 text-sage-100 text-sm mb-8 flex-grow">
+                        <li class="flex items-center gap-2.5"><i class="fa-solid fa-check text-terracotta-400"></i><span>10 ארוחות מלאות (צהריים + ערב)</span></li>
+                        <li class="flex items-center gap-2.5"><i class="fa-solid fa-check text-terracotta-400"></i><span>2 שייקים מרעננים במתנה</span></li>
+                        <li class="flex items-center gap-2.5"><i class="fa-solid fa-check text-terracotta-400"></i><span>התאמה אישית למטרות תזונה</span></li>
+                        <li class="flex items-center gap-2.5"><i class="fa-solid fa-check text-terracotta-400"></i><span>2 משלוחים טריים בשבוע בחינם</span></li>
+                    </ul>
+                    <button onclick="selectPlan('חבילת שבועי מאוזן', 469)" class="w-full py-3.5 rounded-2xl bg-terracotta-500 hover:bg-terracotta-600 text-white font-bold shadow-lg transition-all active:scale-95">
+                        הזמינו את החבילה
+                    </button>
+                </div>
+
+                <!-- Plan 3: חודשי לחיסכון -->
+                <div class="bg-cream-50 rounded-3xl p-8 border border-sage-200 flex flex-col hover:shadow-xl transition-shadow">
+                    <div class="mb-6">
+                        <h3 class="text-2xl font-black text-sage-900">חודשי לחיסכון</h3>
+                        <p class="text-sage-600 text-sm mt-1">הפתרון המשתלם ביותר למשפחות ומתאמנים</p>
+                    </div>
+                    <div class="mb-6 flex items-baseline gap-1">
+                        <span class="text-4xl font-black text-sage-900">₪1,590</span>
+                        <span class="text-sage-500 font-medium">/ 40 ארוחות</span>
+                    </div>
+                    <ul class="space-y-3.5 text-sage-700 text-sm mb-8 flex-grow">
+                        <li class="flex items-center gap-2.5"><i class="fa-solid fa-check text-sage-500"></i><span>40 ארוחות (₪39.7 בלבד למנה!)</span></li>
+                        <li class="flex items-center gap-2.5"><i class="fa-solid fa-check text-sage-500"></i><span>שיחת ייעוץ אישית עם תזונאית</span></li>
+                        <li class="flex items-center gap-2.5"><i class="fa-solid fa-check text-sage-500"></i><span>עדיפות במשלוחי בוקר מוקדמים</span></li>
+                        <li class="flex items-center gap-2.5"><i class="fa-solid fa-check text-sage-500"></i><span>אפשרות להקפאת ימים בגמישות מלאה</span></li>
+                    </ul>
+                    <button onclick="selectPlan('חבילת חודשי לחיסכון', 1590)" class="w-full py-3.5 rounded-2xl border-2 border-sage-600 text-sage-700 font-bold hover:bg-sage-600 hover:text-white transition-all">
+                        בחרו בחבילה זו
+                    </button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 7. Contact & Footer (צור קשר) -->
+    <footer id="contact" class="bg-sage-900 text-sage-100 pt-16 pb-10">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 pb-14 border-b border-sage-800">
+                <!-- Business Info -->
+                <div class="lg:col-span-5 space-y-6">
+                    <div class="flex items-center gap-2.5">
+                        <div class="w-10 h-10 rounded-2xl bg-terracotta-500 text-white flex items-center justify-center">
+                            <i class="fa-solid fa-leaf text-lg"></i>
+                        </div>
+                        <span class="text-2xl font-black tracking-tight text-white">TAAM<span class="text-terracotta-400">TOV</span></span>
+                    </div>
+                    <p class="text-sage-300 leading-relaxed max-w-md">
+                        אנחנו כאן כדי להפוך את התזונה הבריאה לחלק הכי טעים ונוח ביום שלכם. יש לכם שאלה, בקשה מיוחדת או אלרגיות? דברו איתנו!
+                    </p>
+
+                    <div class="space-y-3 text-sm text-sage-200">
+                        <div class="flex items-center gap-3">
+                            <i class="fa-solid fa-location-dot text-terracotta-400 w-5 text-center"></i>
+                            <span>האורגים 14, אזור התעשייה, אשדוד (משלוחים לכל האזור והמרכז)</span>
+                        </div>
+                        <div class="flex items-center gap-3">
+                            <i class="fa-solid fa-clock text-terracotta-400 w-5 text-center"></i>
+                            <span>א'–ה': 08:00–19:00 | ו': 08:00–14:00</span>
+                        </div>
+                        <div class="flex items-center gap-3">
+                            <i class="fa-solid fa-phone text-terracotta-400 w-5 text-center"></i>
+                            <span dir="ltr">08-555-0192</span>
+                        </div>
+                        <div class="flex items-center gap-3">
+                            <i class="fa-solid fa-envelope text-terracotta-400 w-5 text-center"></i>
+                            <span>hello@taamtov.co.il</span>
+                        </div>
+                    </div>
+
+                    <!-- Social Links -->
+                    <div class="flex items-center gap-3 pt-2">
+                        <a href="#" class="w-10 h-10 rounded-xl bg-sage-800 hover:bg-terracotta-500 text-white flex items-center justify-center transition-colors" aria-label="Instagram">
+                            <i class="fa-brands fa-instagram text-lg"></i>
+                        </a>
+                        <a href="#" class="w-10 h-10 rounded-xl bg-sage-800 hover:bg-terracotta-500 text-white flex items-center justify-center transition-colors" aria-label="Facebook">
+                            <i class="fa-brands fa-facebook-f text-lg"></i>
+                        </a>
+                        <a href="#" class="w-10 h-10 rounded-xl bg-sage-800 hover:bg-terracotta-500 text-white flex items-center justify-center transition-colors" aria-label="WhatsApp">
+                            <i class="fa-brands fa-whatsapp text-lg"></i>
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Contact Form -->
+                <div class="lg:col-span-7">
+                    <div class="bg-sage-800/60 p-6 sm:p-8 rounded-3xl border border-sage-700/80">
+                        <h3 class="text-2xl font-bold text-white mb-2">שלחו לנו הודעה</h3>
+                        <p class="text-sage-300 text-sm mb-6">נשמח לחזור אליכם בהקדם האפשרי עם מענה אישי.</p>
+
+                        <form id="contact-form" class="space-y-4">
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                <div>
+                                    <label for="name" class="block text-sm font-medium text-sage-200 mb-1">שם מלא</label>
+                                    <input type="text" id="name" required placeholder="ישראל ישראלי" class="w-full px-4 py-3 rounded-xl bg-sage-900/70 border border-sage-700 text-white placeholder-sage-500 focus:outline-none focus:border-terracotta-400 transition-colors">
+                                </div>
+                                <div>
+                                    <label for="phone" class="block text-sm font-medium text-sage-200 mb-1">טלפון</label>
+                                    <input type="tel" id="phone" required placeholder="050-1234567" class="w-full px-4 py-3 rounded-xl bg-sage-900/70 border border-sage-700 text-white placeholder-sage-500 focus:outline-none focus:border-terracotta-400 transition-colors">
+                                </div>
+                            </div>
+                            <div>
+                                <label for="email" class="block text-sm font-medium text-sage-200 mb-1">אימייל</label>
+                                <input type="email" id="email" required placeholder="name@example.com" class="w-full px-4 py-3 rounded-xl bg-sage-900/70 border border-sage-700 text-white placeholder-sage-500 focus:outline-none focus:border-terracotta-400 transition-colors">
+                            </div>
+                            <div>
+                                <label for="message" class="block text-sm font-medium text-sage-200 mb-1">הודעה</label>
+                                <textarea id="message" rows="3" required placeholder="ספרו לנו במה נוכל לעזור..." class="w-full px-4 py-3 rounded-xl bg-sage-900/70 border border-sage-700 text-white placeholder-sage-500 focus:outline-none focus:border-terracotta-400 transition-colors resize-none"></textarea>
+                            </div>
+                            <button type="submit" class="w-full sm:w-auto px-8 py-3.5 rounded-xl bg-terracotta-500 hover:bg-terracotta-600 text-white font-bold shadow-md transition-all active:scale-95">
+                                שלח הודעה
+                            </button>
+                        </form>
+
+                        <!-- Form Feedback -->
+                        <div id="form-success" class="hidden mt-4 p-4 rounded-xl bg-sage-700/80 border border-sage-500 text-white flex items-center gap-3">
+                            <i class="fa-solid fa-circle-check text-terracotta-400 text-xl"></i>
+                            <span class="text-sm font-medium">תודה שפנית אלינו! ההודעה התקבלה ונחזור אליך בהקדם.</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="pt-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-sage-400">
+                <p>© 2026 TAAMTOV (טעם טוב). כל הזכויות שמורות.</p>
+                <div class="flex items-center gap-6">
+                    <a href="#" class="hover:text-white transition-colors">תקנון ותנאי שימוש</a>
+                    <a href="#" class="hover:text-white transition-colors">מדיניות פרטיות</a>
+                    <a href="#" class="hover:text-white transition-colors">הצהרת נגישות</a>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- 5. Interactive Cart Drawer / Summary -->
+    <div id="cart-overlay" class="cart-overlay fixed inset-0 bg-sage-900/50 backdrop-blur-sm z-50 opacity-0 pointer-events-none"></div>
+    
+    <aside id="cart-drawer" class="cart-drawer fixed top-0 left-0 h-full w-full max-w-md bg-white z-50 shadow-2xl transform -translate-x-full flex flex-col">
+        <!-- Drawer Header -->
+        <div class="p-6 border-b border-sage-100 flex items-center justify-between bg-cream-50">
+            <div class="flex items-center gap-2.5">
+                <i class="fa-solid fa-bag-shopping text-terracotta-500 text-xl"></i>
+                <h2 class="text-xl font-black text-sage-900">הסל שלי</h2>
+                <span id="drawer-count" class="bg-sage-100 text-sage-700 text-xs font-bold px-2.5 py-0.5 rounded-full">0</span>
+            </div>
+            <button id="close-cart-btn" class="w-9 h-9 rounded-xl bg-white border border-sage-200 text-sage-700 hover:bg-sage-100 flex items-center justify-center transition-colors" aria-label="סגור סל">
+                <i class="fa-solid fa-xmark text-lg"></i>
+            </button>
+        </div>
+
+        <!-- Drawer Items List -->
+        <div id="cart-items-container" class="flex-1 overflow-y-auto p-6 space-y-4">
+            <!-- Empty state by default -->
+            <div id="empty-cart-msg" class="h-full flex flex-col items-center justify-center text-center text-sage-500 py-12">
+                <div class="w-20 h-20 rounded-full bg-cream-100 flex items-center justify-center text-3xl text-sage-300 mb-4">
+                    <i class="fa-solid fa-basket-shopping"></i>
+                </div>
+                <p class="font-bold text-sage-800 text-lg">הסל שלך ריק כרגע</p>
+                <p class="text-sm mt-1">בחרו מנות טעימות מהתפריט והן יופיעו כאן.</p>
+            </div>
+        </div>
+
+        <!-- Order Confirmation State (hidden initially) -->
+        <div id="checkout-success" class="hidden flex-1 flex-col items-center justify-center text-center p-8">
+            <div class="w-20 h-20 rounded-full bg-sage-100 text-sage-600 flex items-center justify-center text-4xl mb-4 animate-bounce">
+                <i class="fa-solid fa-check"></i>
+            </div>
+            <h3 class="text-2xl font-black text-sage-900 mb-2">ההזמנה התקבלה!</h3>
+            <p class="text-sage-600 text-sm mb-6 leading-relaxed">תודה שבחרתם ב-TAAMTOV! ההזמנה שלך עוברת למטבח שלנו ומוכנה טרייה עבורך.</p>
+            <button onclick="resetAfterCheckout()" class="px-6 py-3 rounded-xl bg-sage-600 text-white font-bold hover:bg-sage-700 transition-colors">
+                הזמינו שוב
+            </button>
+        </div>
+
+        <!-- Drawer Footer -->
+        <div id="cart-footer" class="p-6 border-t border-sage-100 bg-cream-50 space-y-4 hidden">
+            <div class="space-y-2 text-sm">
+                <div class="flex justify-between text-sage-600">
+                    <span>סכום ביניים</span>
+                    <span id="cart-subtotal">₪0</span>
+                </div>
+                <div class="flex justify-between text-sage-600">
+                    <span>משלוח מקורר</span>
+                    <span class="text-sage-700 font-semibold">חינם</span>
+                </div>
+                <div class="flex justify-between text-lg font-black text-sage-900 pt-2 border-t border-sage-200">
+                    <span>סה"כ לתשלום</span>
+                    <span id="cart-total">₪0</span>
+                </div>
+            </div>
+            <button id="checkout-btn" class="w-full py-4 rounded-2xl bg-terracotta-500 hover:bg-terracotta-600 text-white font-bold text-lg shadow-lg transition-all active:scale-95 flex items-center justify-center gap-2">
+                <span>אישור והשלמת הזמנה</span>
+                <i class="fa-solid fa-arrow-left"></i>
+            </button>
+        </div>
+    </aside>
+
+    <!-- Application Logic -->
+    <script>
+        // --- Menu Data ---
+        const menuItems = [
+            {
+                id: 1,
+                category: 'bowls',
+                name: 'קערת סלמון ואבוקדו',
+                desc: 'פילה סלמון צרוב, אורז שחור, אבוקדו טרי, אדממה, מלפפון ורוטב טחינה ירוקה.',
+                calories: 480,
+                protein: 34,
+                price: 58,
+                badge: 'הנמכר ביותר',
+                image: 'https://images.unsplash.com/photo-1546069901-ba9599a7e63c?auto=format&fit=crop&w=600&q=80'
+            },
+            {
+                id: 2,
+                category: 'bowls',
+                name: 'קערת טופו טריאקי וברוקולי',
+                desc: 'קוביות טופו אורגני מוקפצות עם ברוקולי, גזר, קינואה אדומה ושומשום קלוי.',
+                calories: 390,
+                protein: 22,
+                price: 49,
+                badge: 'טבעוני',
+                image: 'https://images.unsplash.com/photo-1512621776951-a57141f2eefd?auto=format&fit=crop&w=600&q=80'
+            },
+            {
+                id: 3,
+                category: 'hot',
+                name: 'חזה עוף עשבי תיבול ובטטה',
+                desc: 'חזה עוף עסיסי בתנור ברוטב לימון ותימין, פירה בטטה אפוי ושעועית ירוקה.',
+                calories: 440,
+                protein: 42,
+                price: 54,
+                badge: 'עשיר בחלבון',
+                image: 'https://images.unsplash.com/photo-1604908176997-125f25cc6f3d?auto=format&fit=crop&w=600&q=80'
+            },
+            {
+                id: 4,
+                category: 'hot',
+                name: 'קארי עדשים כתומות וירקות',
+                desc: 'תבשיל חם ומנחם על בסיס קרם קוקוס לייט, תרד טרי, כורכום ואורז בסמטי מלא.',
+                calories: 410,
+                protein: 18,
+                price: 48,
+                badge: 'ללא גלוטן',
+                image: 'https://images.unsplash.com/photo-1455619452474-d2be8b1e70cd?auto=format&fit=crop&w=600&q=80'
+            },
+            {
+                id: 5,
+                category: 'salads',
+                name: 'סלט קיסר עוף קליל',
+                desc: 'לבבות חסה פריכים, רצועות עוף בגריל, פרמזן מגורר, קרוטוני כוסמין ורוטב קיסר ביתי.',
+                calories: 360,
+                protein: 31,
+                price: 52,
+                badge: '',
+                image: 'https://images.unsplash.com/photo-1550304943-4f24f54ddde9?auto=format&fit=crop&w=600&q=80'
+            },
+            {
+                id: 6,
+                category: 'salads',
+                name: 'סלט ים תיכוני עם גבינת פטה',
+                desc: 'עגבניות שרי צבעוניות, מלפפון, זיתי קלמטה, בצל סגול, פטה עיזים ואורגנו טרי.',
+                calories: 310,
+                protein: 14,
+                price: 46,
+                badge: 'צמחוני',
+                image: 'https://images.unsplash.com/photo-1540420773420-3366772f4999?auto=format&fit=crop&w=600&q=80'
+            },
+            {
+                id: 7,
+                category: 'smoothies',
+                name: 'שייק ירוק אנרגטי',
+                desc: 'תרד בייבי, אננס, תפוח ירוק, ג׳ינג׳ר טרי, מים קרים וזרעי צ׳יה.',
+                calories: 180,
+                protein: 4,
+                price: 28,
+                badge: 'טבעי 100%',
+                image: 'https://images.unsplash.com/photo-1610970881699-44a5587cabec?auto=format&fit=crop&w=600&q=80'
+            },
+            {
+                id: 8,
+                category: 'smoothies',
+                name: 'פודינג צ׳יה ומנגו',
+                desc: 'זרעי צ׳יה מושרים בחלב שקדים עם שכבת מנגו טבעי ושבבי קוקוס קלויים.',
+                calories: 240,
+                protein: 7,
+                price: 26,
+                badge: 'ללא סוכר',
+                image: 'https://images.unsplash.com/photo-1488477181946-6428a0291777?auto=format&fit=crop&w=600&q=80'
+            }
+        ];
+
+        // --- Cart State ---
+        let cart = [];
+
+        // --- DOM Elements ---
+        const menuGrid = document.getElementById('menu-grid');
+        const filterBtns = document.querySelectorAll('.filter-btn');
+        const cartDrawer = document.getElementById('cart-drawer');
+        const cartOverlay = document.getElementById('cart-overlay');
+        const openCartBtn = document.getElementById('open-cart-btn');
+        const closeCartBtn = document.getElementById('close-cart-btn');
+        const cartBadge = document.getElementById('cart-badge');
+        const drawerCount = document.getElementById('drawer-count');
+        const cartItemsContainer = document.getElementById('cart-items-container');
+        const emptyCartMsg = document.getElementById('empty-cart-msg');
+        const cartFooter = document.getElementById('cart-footer');
+        const cartSubtotal = document.getElementById('cart-subtotal');
+        const cartTotal = document.getElementById('cart-total');
+        const checkoutBtn = document.getElementById('checkout-btn');
+        const checkoutSuccess = document.getElementById('checkout-success');
+        const toast = document.getElementById('toast');
+        const toastMessage = document.getElementById('toast-message');
+        const mobileMenuBtn = document.getElementById('mobile-menu-btn');
+        const mobileMenu = document.getElementById('mobile-menu');
+        const mobileLinks = document.querySelectorAll('.mobile-link');
+
+        // --- Render Menu Items ---
+        function renderMenu(category = 'all') {
+            const filtered = category === 'all' 
+                ? menuItems 
+                : menuItems.filter(item => item.category === category);
+
+            menuGrid.innerHTML = filtered.map(item => `
+                <article class="bg-white rounded-3xl overflow-hidden border border-sage-100 shadow-sm hover:shadow-xl transition-all duration-300 flex flex-col group">
+                    <div class="relative aspect-[4/3] overflow-hidden bg-sage-50">
+                        <img src="${item.image}" alt="${item.name}" 
+                             class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                             onerror="this.src='https://placehold.co/600x450/e3ebe3/375237?text=TAAMTOV'">
+                        ${item.badge ? `<span class="absolute top-3 right-3 bg-white/95 backdrop-blur-sm text-sage-800 text-xs font-bold px-3 py-1 rounded-full shadow-sm">${item.badge}</span>` : ''}
+                    </div>
+                    <div class="p-5 flex flex-col flex-grow">
+                        <div class="flex items-start justify-between gap-2 mb-1.5">
+                            <h3 class="text-lg font-bold text-sage-900 leading-snug">${item.name}</h3>
+                            <span class="text-lg font-black text-terracotta-500 whitespace-nowrap">₪${item.price}</span>
+                        </div>
+                        <p class="text-sage-600 text-sm leading-relaxed mb-4 flex-grow">${item.desc}</p>
+                        
+                        <div class="flex items-center gap-3 text-xs font-semibold text-sage-700 bg-cream-50 px-3 py-2 rounded-xl mb-4 border border-sage-100">
+                            <span class="flex items-center gap-1"><i class="fa-solid fa-fire text-terracotta-400"></i> ${item.calories} קל'</span>
+                            <span class="text-sage-300">|</span>
+                            <span class="flex items-center gap-1"><i class="fa-solid fa-dumbbell text-sage-500"></i> ${item.protein}ג' חלבון</span>
+                        </div>
+
+                        <button onclick="addToCart(${item.id})" class="w-full py-3 rounded-2xl bg-sage-600 hover:bg-terracotta-500 text-white font-bold text-sm transition-colors flex items-center justify-center gap-2 active:scale-95">
+                            <i class="fa-solid fa-plus"></i>
+                            <span>הוסף לסל</span>
+                        </button>
+                    </div>
+                </article>
+            `).join('');
+        }
+
+        // --- Category Filter Events ---
+        filterBtns.forEach(btn => {
+            btn.addEventListener('click', () => {
+                filterBtns.forEach(b => {
+                    b.classList.remove('active', 'bg-sage-600', 'text-white', 'shadow-md');
+                    b.classList.add('bg-white', 'text-sage-700', 'border', 'border-sage-200');
+                });
+                btn.classList.add('active', 'bg-sage-600', 'text-white', 'shadow-md');
+                btn.classList.remove('bg-white', 'text-sage-700', 'border', 'border-sage-200');
+
+                renderMenu(btn.dataset.category);
+            });
+        });
+
+        // --- Cart Functions ---
+        function addToCart(itemId) {
+            const item = menuItems.find(i => i.id === itemId);
+            if (!item) return;
+
+            const existing = cart.find(c => c.id === itemId);
+            if (existing) {
+                existing.qty += 1;
+            } else {
+                cart.push({ ...item, qty: 1 });
+            }
+
+            updateCartUI();
+            showToast(`"${item.name}" נוסף לסל`);
+        }
+
+        function selectPlan(planName, price) {
+            const planId = `plan-${price}`;
+            const existing = cart.find(c => c.id === planId);
+            if (existing) {
+                existing.qty += 1;
+            } else {
+                cart.push({
+                    id: planId,
+                    name: planName,
+                    price: price,
+                    qty: 1,
+                    image: 'https://placehold.co/150x150/5b825b/ffffff?text=PLAN'
+                });
+            }
+            updateCartUI();
+            openCart();
+            showToast(`${planName} נוספה לסל!`);
+        }
+
+        function updateQty(itemId, delta) {
+            const index = cart.findIndex(c => String(c.id) === String(itemId));
+            if (index === -1) return;
+
+            cart[index].qty += delta;
+            if (cart[index].qty <= 0) {
+                cart.splice(index, 1);
+            }
+            updateCartUI();
+        }
+
+        function updateCartUI() {
+            const totalItems = cart.reduce((sum, item) => sum + item.qty, 0);
+            const totalPrice = cart.reduce((sum, item) => sum + (item.price * item.qty), 0);
+
+            // Badge
+            cartBadge.textContent = totalItems;
+            drawerCount.textContent = totalItems;
+            if (totalItems > 0) {
+                cartBadge.classList.remove('scale-0');
+                cartBadge.classList.add('scale-100');
+            } else {
+                cartBadge.classList.add('scale-0');
+                cartBadge.classList.remove('scale-100');
+            }
+
+            // Ensure normal view is shown
+            checkoutSuccess.classList.add('hidden');
+            checkoutSuccess.classList.remove('flex');
+            cartItemsContainer.classList.remove('hidden');
+
+            // Render Items
+            if (cart.length === 0) {
+                emptyCartMsg.classList.remove('hidden');
+                cartFooter.classList.add('hidden');
+                // Remove previous item cards
+                cartItemsContainer.querySelectorAll('.cart-item-card').forEach(el => el.remove());
+            } else {
+                emptyCartMsg.classList.add('hidden');
+                cartFooter.classList.remove('hidden');
+
+                cartItemsContainer.querySelectorAll('.cart-item-card').forEach(el => el.remove());
+                
+                cart.forEach(item => {
+                    const card = document.createElement('div');
+                    card.className = 'cart-item-card flex items-center gap-3.5 bg-cream-50 p-3 rounded-2xl border border-sage-100';
+                    card.innerHTML = `
+                        <img src="${item.image}" alt="${item.name}" class="w-16 h-16 rounded-xl object-cover flex-shrink-0 bg-sage-100"
+                             onerror="this.src='https://placehold.co/150x150/e3ebe3/375237?text=TAAMTOV'">
+                        <div class="flex-1 min-w-0">
+                            <h4 class="font-bold text-sage-900 text-sm truncate">${item.name}</h4>
+                            <p class="text-terracotta-500 font-bold text-sm mt-0.5">₪${item.price * item.qty}</p>
+                        </div>
+                        <div class="flex items-center gap-2 bg-white border border-sage-200 rounded-xl px-1.5 py-1">
+                            <button onclick="updateQty('${item.id}', -1)" class="w-6 h-6 rounded-lg hover:bg-sage-100 text-sage-700 flex items-center justify-center transition-colors">
+                                <i class="fa-solid fa-minus text-xs"></i>
+                            </button>
+                            <span class="font-bold text-sm text-sage-900 w-5 text-center">${item.qty}</span>
+                            <button onclick="updateQty('${item.id}', 1)" class="w-6 h-6 rounded-lg hover:bg-sage-100 text-sage-700 flex items-center justify-center transition-colors">
+                                <i class="fa-solid fa-plus text-xs"></i>
+                            </button>
+                        </div>
+                    `;
+                    cartItemsContainer.appendChild(card);
+                });
+            }
+
+            cartSubtotal.textContent = `₪${totalPrice}`;
+            cartTotal.textContent = `₪${totalPrice}`;
+        }
+
+        // --- Drawer Open / Close ---
+        function openCart() {
+            cartOverlay.classList.remove('opacity-0', 'pointer-events-none');
+            cartDrawer.classList.remove('-translate-x-full');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeCart() {
+            cartOverlay.classList.add('opacity-0', 'pointer-events-none');
+            cartDrawer.classList.add('-translate-x-full');
+            document.body.style.overflow = '';
+        }
+
+        openCartBtn.addEventListener('click', openCart);
+        closeCartBtn.addEventListener('click', closeCart);
+        cartOverlay.addEventListener('click', closeCart);
+
+        // --- Checkout Simulation ---
+        checkoutBtn.addEventListener('click', () => {
+            if (cart.length === 0) return;
+            cartItemsContainer.classList.add('hidden');
+            cartFooter.classList.add('hidden');
+            checkoutSuccess.classList.remove('hidden');
+            checkoutSuccess.classList.add('flex');
+            cart = [];
+            cartBadge.textContent = '0';
+            cartBadge.classList.add('scale-0');
+            drawerCount.textContent = '0';
+        });
+
+        function resetAfterCheckout() {
+            updateCartUI();
+            closeCart();
+        }
+
+        // --- Toast Feedback ---
+        let toastTimeout;
+        function showToast(msg) {
+            toastMessage.textContent = msg;
+            toast.classList.remove('translate-y-24', 'opacity-0');
+            toast.classList.add('translate-y-0', 'opacity-100');
+
+            clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(() => {
+                toast.classList.add('translate-y-24', 'opacity-0');
+                toast.classList.remove('translate-y-0', 'opacity-100');
+            }, 2600);
+        }
+
+        // --- Mobile Menu ---
+        mobileMenuBtn.addEventListener('click', () => {
+            mobileMenu.classList.toggle('hidden');
+        });
+        mobileLinks.forEach(link => {
+            link.addEventListener('click', () => {
+                mobileMenu.classList.add('hidden');
+            });
+        });
+
+        // --- Contact Form ---
+        document.getElementById('contact-form').addEventListener('submit', function(e) {
+            e.preventDefault();
+            this.reset();
+            const successBox = document.getElementById('form-success');
+            successBox.classList.remove('hidden');
+            setTimeout(() => {
+                successBox.classList.add('hidden');
+            }, 5000);
+        });
+
+        // --- Initialize ---
+        renderMenu('all');
+    </script>
+</body>
+</html>
